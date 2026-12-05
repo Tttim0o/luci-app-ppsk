@@ -1,0 +1,6 @@
+# never commit secrets, backups or firmware images
+router-backups/
+re200-openwrt/
+*passwords*.txt
+*.tar.gz
+*.bin

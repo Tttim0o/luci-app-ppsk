@@ -1,0 +1,19 @@
+{
+	"luci-app-ppsk": {
+		"description": "Grant access to Wi-Fi PPSK (per-password VLAN) configuration",
+		"read": {
+			"ubus": {
+				"iwinfo": [ "assoclist" ],
+				"luci-rpc": [ "getHostHints", "getNetworkDevices", "getWirelessDevices" ],
+				"network.interface": [ "dump" ]
+			},
+			"uci": [ "wireless", "network", "firewall", "dhcp" ]
+		},
+		"write": {
+			"ubus": {
+				"hostapd.*": [ "del_client" ]
+			},
+			"uci": [ "wireless", "network", "firewall", "dhcp" ]
+		}
+	}
+}

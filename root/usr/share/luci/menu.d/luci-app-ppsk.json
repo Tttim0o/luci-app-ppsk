@@ -1,0 +1,14 @@
+{
+	"admin/network/ppsk": {
+		"title": "Wi-Fi PPSK",
+		"order": 16,
+		"action": {
+			"type": "view",
+			"path": "ppsk/ppsk"
+		},
+		"depends": {
+			"acl": [ "luci-app-ppsk" ],
+			"uci": { "wireless": true }
+		}
+	}
+}
