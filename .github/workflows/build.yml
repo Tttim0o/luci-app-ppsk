@@ -55,3 +55,25 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
+
+  pot:
+    name: Translation template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: luci-app-ppsk
+      - name: Generate po/templates/ppsk.pot with LuCI's i18n-scan.pl
+        run: |
+          sudo apt-get install -y gettext >/dev/null
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/openwrt/luci.git luci
+          git -C luci sparse-checkout set build
+          mkdir -p luci/applications && cp -r luci-app-ppsk luci/applications/
+          cd luci
+          mkdir -p applications/luci-app-ppsk/po/templates
+          ./build/i18n-scan.pl applications/luci-app-ppsk > applications/luci-app-ppsk/po/templates/ppsk.pot
+          grep -c '^msgid' applications/luci-app-ppsk/po/templates/ppsk.pot
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ppsk-pot
+          path: luci/applications/luci-app-ppsk/po/templates/ppsk.pot
