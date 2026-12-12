@@ -25,6 +25,8 @@ jobs:
         with:
           path: src/luci-app-ppsk
 
+      - run: mkdir -p out
+
       - name: Build
         uses: openwrt/gh-action-sdk@v11
         env:

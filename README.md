@@ -28,20 +28,41 @@ It doesn't need any backend: it edits OpenWrt's native `wifi-vlan` and `wifi-sta
 
 ## Requirements
 
-- OpenWrt with the ucode wifi scripts (23.05+ / snapshot) and full `wpad`/`hostapd`.
+- OpenWrt 24.10 or newer (the ucode wifi scripts). The default `wpad-basic-mbedtls` is enough.
 - The SSID must use WPA2-PSK. WPA3-SAE PPSK would need SAE password identifiers, which most clients don't support.
 
-## Install without building
+## Install
+
+Every push builds the package in GitHub Actions; tagged versions (`v*`) attach it to a GitHub Release.
+The package is architecture-independent (`all`), so the same file works on any router.
+
+- OpenWrt 25.12 and snapshots (apk): `luci-app-ppsk-<version>.apk`
+- OpenWrt 24.10 (opkg): `luci-app-ppsk_<version>_all.ipk`
+
+Copy it to the router and install it:
 
 ```sh
-ssh root@router 'mkdir -p /www/luci-static/resources/view/ppsk'
-ssh root@router 'cat > /www/luci-static/resources/view/ppsk/ppsk.js' < htdocs/luci-static/resources/view/ppsk/ppsk.js
-ssh root@router 'cat > /usr/share/luci/menu.d/luci-app-ppsk.json' < root/usr/share/luci/menu.d/luci-app-ppsk.json
-ssh root@router 'cat > /usr/share/rpcd/acl.d/luci-app-ppsk.json' < root/usr/share/rpcd/acl.d/luci-app-ppsk.json
-ssh root@router 'rm -rf /tmp/luci-*; service rpcd reload'
+# 25.12 / snapshot
+ssh root@router 'cat > /tmp/luci-app-ppsk.apk' < luci-app-ppsk-*.apk
+ssh root@router 'apk add --allow-untrusted /tmp/luci-app-ppsk.apk'
+
+# 24.10
+ssh root@router 'cat > /tmp/luci-app-ppsk.ipk' < luci-app-ppsk_*_all.ipk
+ssh root@router 'opkg install /tmp/luci-app-ppsk.ipk'
 ```
 
-A manual install doesn't survive a sysupgrade. Either add the three paths to `/etc/sysupgrade.conf` or build the package: drop this folder into `feeds/luci/applications/` and run `make package/luci-app-ppsk/compile`.
+`--allow-untrusted` is needed because the package isn't signed with an OpenWrt key.
+Then reload LuCI and open **Network → Wi-Fi PPSK**.
+
+### Building it yourself
+
+Inside a LuCI checkout: copy this folder to `applications/luci-app-ppsk`. As a separate feed in an OpenWrt SDK or buildroot:
+
+```sh
+echo "src-link ppsk /path/to/parent-of-this-folder" >> feeds.conf
+./scripts/feeds update -a && ./scripts/feeds install luci-app-ppsk
+make package/luci-app-ppsk/compile
+```
 
 ## Ideas / roadmap
 
