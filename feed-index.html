@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>luci-app-ppsk package feed</title>
+<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre{background:#f4f4f4;padding:.8rem;overflow-x:auto}</style></head>
+<body>
+<h1>luci-app-ppsk package feed</h1>
+<p>Signed OpenWrt package feed for <a href="https://github.com/Tttim0o/luci-app-ppsk">luci-app-ppsk</a>: a LuCI page for Wi-Fi PPSK (one SSID, several passwords, each password in its own VLAN). Architecture-independent, works on any router.</p>
+<h2>OpenWrt 25.12 and newer (apk)</h2>
+<pre>wget -O /etc/apk/keys/ppsk.pem https://tttim0o.github.io/luci-app-ppsk/ppsk.pem
+echo "https://tttim0o.github.io/luci-app-ppsk/apk/packages.adb" &gt;&gt; /etc/apk/repositories.d/customfeeds.list
+apk update &amp;&amp; apk add luci-app-ppsk</pre>
+<h2>OpenWrt 24.10 (opkg)</h2>
+<pre>wget -O /tmp/ppsk-usign.pub https://tttim0o.github.io/luci-app-ppsk/ppsk-usign.pub &amp;&amp; opkg-key add /tmp/ppsk-usign.pub
+echo "src/gz ppsk https://tttim0o.github.io/luci-app-ppsk/ipk" &gt;&gt; /etc/opkg/customfeeds.conf
+opkg update &amp;&amp; opkg install luci-app-ppsk</pre>
+<p>Then reload LuCI and open <b>Network → Wi-Fi PPSK</b>. Updates arrive with the normal <code>apk upgrade</code> / <code>opkg upgrade</code>.</p>
+</body></html>

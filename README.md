@@ -33,26 +33,27 @@ It doesn't need any backend: it edits OpenWrt's native `wifi-vlan` and `wifi-sta
 
 ## Install
 
-Every push builds the package in GitHub Actions; tagged versions (`v*`) attach it to a GitHub Release.
-The package is architecture-independent (`all`), so the same file works on any router.
+The package is published in a signed feed at <https://tttim0o.github.io/luci-app-ppsk/>. It's architecture-independent, so the same feed works on any router.
 
-- OpenWrt 25.12 and snapshots (apk): `luci-app-ppsk-<version>.apk`
-- OpenWrt 24.10 (opkg): `luci-app-ppsk_<version>_all.ipk`
-
-Copy it to the router and install it:
+**OpenWrt 25.12 and newer (apk)**
 
 ```sh
-# 25.12 / snapshot
-ssh root@router 'cat > /tmp/luci-app-ppsk.apk' < luci-app-ppsk-*.apk
-ssh root@router 'apk add --allow-untrusted /tmp/luci-app-ppsk.apk'
-
-# 24.10
-ssh root@router 'cat > /tmp/luci-app-ppsk.ipk' < luci-app-ppsk_*_all.ipk
-ssh root@router 'opkg install /tmp/luci-app-ppsk.ipk'
+wget -O /etc/apk/keys/ppsk.pem https://tttim0o.github.io/luci-app-ppsk/ppsk.pem
+echo "https://tttim0o.github.io/luci-app-ppsk/apk/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+apk update && apk add luci-app-ppsk
 ```
 
-`--allow-untrusted` is needed because the package isn't signed with an OpenWrt key.
-Then reload LuCI and open **Network → Wi-Fi PPSK**.
+**OpenWrt 24.10 (opkg)**
+
+```sh
+wget -O /tmp/ppsk-usign.pub https://tttim0o.github.io/luci-app-ppsk/ppsk-usign.pub && opkg-key add /tmp/ppsk-usign.pub
+echo "src/gz ppsk https://tttim0o.github.io/luci-app-ppsk/ipk" >> /etc/opkg/customfeeds.conf
+opkg update && opkg install luci-app-ppsk
+```
+
+Then reload LuCI and open **Network → Wi-Fi PPSK**. Updates come with the normal `apk upgrade` / `opkg upgrade`.
+
+The package files are also attached to each [GitHub release](https://github.com/Tttim0o/luci-app-ppsk/releases). The public keys are in [`keys/`](keys/); the usign key fingerprint is `6e1f2598c795c9e1`.
 
 ### Building it yourself
 

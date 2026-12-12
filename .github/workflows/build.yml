@@ -19,7 +19,9 @@ jobs:
       matrix:
         include:
           - release: '25.12'   # apk
+            format: apk
           - release: '24.10'   # ipk
+            format: ipk
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +29,7 @@ jobs:
 
       - run: mkdir -p out
 
-      - name: Build
+      - name: Build and sign
         uses: openwrt/gh-action-sdk@v11
         env:
           ARCH: x86_64-openwrt-${{ matrix.release }}
@@ -35,26 +37,61 @@ jobs:
           ARTIFACTS_DIR: ${{ github.workspace }}/out
           FEEDNAME: ppsk
           PACKAGES: luci-app-ppsk
+          INDEX: 1
           NO_REFRESH_CHECK: 1
           NO_SHFMT_CHECK: 1
+          PRIVATE_KEY: ${{ matrix.format == 'apk' && secrets.PRIVATE_KEY || '' }}
+          KEY_BUILD: ${{ matrix.format == 'ipk' && secrets.KEY_BUILD || '' }}
 
-      - name: Collect package
+      - name: Collect feed
         run: |
-          mkdir -p dist
-          find out/bin -name 'luci-app-ppsk*' \( -name '*.apk' -o -name '*.ipk' \) -exec cp {} dist/ \;
-          ls -l dist
-          test -n "$(ls dist)"
+          mkdir -p feed
+          cp -r out/bin/packages/*/ppsk/. feed/
+          ls -l feed
+          ls feed | grep -q "\.${{ matrix.format }}$"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: luci-app-ppsk-openwrt-${{ matrix.release }}
-          path: dist/*
+          name: feed-${{ matrix.format }}
+          path: feed/*
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: feed/*.${{ matrix.format }}
+
+  pages:
+    name: Publish feed
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: feed-apk
+          path: site/apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: feed-ipk
+          path: site/ipk
+      - name: Assemble site
+        run: |
+          cp keys/ppsk.pem keys/ppsk-usign.pub site/
+          cp feed-index.html site/index.html
+          find site -type f | sort
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
 
   pot:
     name: Translation template
